@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e0e0f">
+<title>Administración | AKARI Sushi</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<main class="wrap section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">AKARI SUSHI</p>
+      <h1>Administración</h1>
+    </div>
+    <div class="admin-actions">
+      <a href="/" class="outline button">Volver al sitio</a>
+      <button id="logout" class="outline" type="button" hidden>Cerrar sesión</button>
+    </div>
+  </div>
+
+  <p id="status" class="status-banner" role="status"></p>
+
+  <form id="login" class="admin-form admin-card" hidden>
+    <h2>Ingresar al panel</h2>
+    <label>
+      <span>Clave de acceso</span>
+      <input name="key" type="password" required autocomplete="current-password" placeholder="Ingresá ADMIN_KEY">
+    </label>
+    <button class="button red">Ingresar</button>
+  </form>
+
+  <div id="panel" hidden>
+    <section class="admin-summary" id="admin-summary" aria-label="Resumen del catálogo"></section>
+
+    <section class="admin-section admin-card">
+      <h2>Información de contacto</h2>
+      <form id="settings" class="admin-form">
+        <div class="form-grid">
+          <label>
+            <span>WhatsApp internacional con código de país</span>
+            <input name="whatsapp" type="tel" maxlength="30" placeholder="Ej. 5491122334455">
+          </label>
+          <label>
+            <span>Horarios</span>
+            <input name="hours" maxlength="150" placeholder="Ej. Mar a Dom · 19:00 a 23:30">
+          </label>
+        </div>
+        <label>
+          <span>Dirección</span>
+          <input name="address" maxlength="150" placeholder="Ej. Palermo, Buenos Aires">
+        </label>
+        <label>
+          <span>Enlace HTTPS del mapa</span>
+          <input name="map" type="url" maxlength="500" placeholder="https://maps.google.com/...">
+        </label>
+        <button class="button red">Guardar contacto</button>
+      </form>
+    </section>
+
+    <section class="admin-section admin-card">
+      <h2>Carta en PDF</h2>
+      <p id="carta-state" class="muted-text"></p>
+      <div class="admin-actions">
+        <a class="outline button" id="carta-preview" target="_blank" rel="noopener noreferrer" hidden>Ver PDF ↗</a>
+        <a class="outline button" id="carta-current" download="AKARI_Sushi_Carta.pdf" hidden>Descargar PDF ↓</a>
+        <button type="button" class="outline danger-btn" id="carta-delete" hidden>Eliminar PDF</button>
+      </div>
+      <form id="carta-upload" class="admin-form">
+        <label>
+          <span>Archivo PDF (hasta 15 MB)</span>
+          <input name="file" type="file" accept=".pdf,application/pdf" required>
+        </label>
+        <button class="button red">Publicar o reemplazar carta</button>
+        <p id="carta-feedback" role="status"></p>
+      </form>
+    </section>
+
+    <section class="admin-section admin-card">
+      <div class="section-subhead">
+        <h2>Platos del día</h2>
+        <span id="products-editing" class="editing-pill" hidden></span>
+      </div>
+      <form id="products" class="admin-form">
+        <input name="id" type="hidden">
+        <div class="form-grid">
+          <label>
+            <span>Nombre</span>
+            <input name="name" maxlength="80" required placeholder="Ej. Akari Roll">
+          </label>
+          <label>
+            <span>Categoría</span>
+            <select name="category" required></select>
+          </label>
+        </div>
+        <label>
+          <span>Descripción</span>
+          <textarea name="description" maxlength="240" placeholder="Ingredientes, terminación y cantidad de piezas…"></textarea>
+        </label>
+        <div class="form-grid">
+          <label>
+            <span>Precio en pesos argentinos</span>
+            <input name="price" type="number" min="1" max="10000000" step="1" required placeholder="14900">
+          </label>
+          <label>
+            <span>Imagen del catálogo</span>
+            <select name="image">
+              <option value="">Sin imagen</option>
+              <option value="/roll.webp">Rolls</option>
+              <option value="/nigiri.webp">Nigiris</option>
+              <option value="/combo.webp">Combinados</option>
+            </select>
+          </label>
+        </div>
+        <div class="checkbox-row">
+          <label class="checkbox-label"><input name="visible" type="checkbox" checked> Mostrar en platos del día</label>
+          <label class="checkbox-label"><input name="available" type="checkbox" checked> Disponible para pedir</label>
+        </div>
+        <div class="admin-actions">
+          <button class="button red" id="products-submit">Guardar plato</button>
+          <button class="outline" type="reset">Cancelar / Nuevo plato</button>
+        </div>
+      </form>
+      <div id="products-list" class="admin-list"></div>
+    </section>
+
+    <section class="admin-section admin-card">
+      <div class="section-subhead">
+        <h2>Promociones</h2>
+        <span id="promotions-editing" class="editing-pill" hidden></span>
+      </div>
+      <form id="promotions" class="admin-form">
+        <input name="id" type="hidden">
+        <label>
+          <span>Título</span>
+          <input name="title" maxlength="80" required placeholder="Ej. Combinado de temporada">
+        </label>
+        <label>
+          <span>Descripción</span>
+          <textarea name="description" maxlength="240" required placeholder="Detalle de la promoción y días vigentes…"></textarea>
+        </label>
+        <label class="checkbox-label"><input name="active" type="checkbox" checked> Publicar promoción</label>
+        <div class="admin-actions">
+          <button class="button red" id="promotions-submit">Guardar promoción</button>
+          <button class="outline" type="reset">Cancelar / Nueva promoción</button>
+        </div>
+      </form>
+      <div id="promotions-list" class="admin-list"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

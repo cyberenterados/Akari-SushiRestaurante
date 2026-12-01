@@ -1,0 +1,17 @@
+{
+  "name": "akari-sushi",
+  "version": "1.1.0",
+  "description": "Sitio web y panel de administración para AKARI Sushi con pedidos por WhatsApp, carta en PDF y promociones.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --check server.js && node --check public/js/app.js && node --check public/js/admin.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "private": true,
+  "license": "MIT"
+}

@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "whatsapp": "",
+    "address": "",
+    "hours": "",
+    "map": ""
+  },
+  "products": [
+    {
+      "id": "a1",
+      "name": "Akari Roll",
+      "category": "Rolls",
+      "description": "Salmón, palta y queso crema. Terminación de sésamo tostado · 8 piezas.",
+      "price": 14900,
+      "image": "/roll.webp",
+      "visible": true,
+      "available": true
+    },
+    {
+      "id": "a2",
+      "name": "Nigiri de salmón",
+      "category": "Nigiris",
+      "description": "Salmón sobre arroz de sushi con un toque de wasabi · 4 piezas.",
+      "price": 10900,
+      "image": "/nigiri.webp",
+      "visible": true,
+      "available": true
+    },
+    {
+      "id": "a3",
+      "name": "Selección Akari",
+      "category": "Combinados",
+      "description": "Rolls de salmón y palta, nigiris y piezas de temporada · 24 piezas.",
+      "price": 35900,
+      "image": "/combo.webp",
+      "visible": true,
+      "available": true
+    },
+    {
+      "id": "a4",
+      "name": "Roll de vegetales",
+      "category": "Rolls",
+      "description": "Palta, pepino y zanahoria con sésamo negro · 8 piezas.",
+      "price": 11900,
+      "image": "",
+      "visible": true,
+      "available": false
+    }
+  ],
+  "promotions": [
+    {
+      "id": "b1",
+      "title": "Selección de temporada",
+      "description": "Conocé nuestro combinado de rolls y nigiris en la carta.",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="{{ROBOTS}}">
+<meta name="theme-color" content="#0e0e0f">
+<title>AKARI Sushi | Cocina japonesa contemporánea</title>
+<meta name="description" content="Explorá la carta de AKARI Sushi: rolls, nigiris y combinados de inspiración japonesa en Buenos Aires.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="AKARI Sushi | El arte de Japón en cada bocado">
+<meta property="og:description" content="Carta de cocina japonesa contemporánea, un concepto de EfectoLocal Estudios.">
+<meta property="og:image" content="{{OG_IMAGE}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AKARI Sushi | El arte de Japón en cada bocado">
+<meta name="twitter:description" content="Explorá nuestra carta de cocina japonesa contemporánea.">
+<meta name="twitter:image" content="{{OG_IMAGE}}">
+{{CANONICAL}}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#carta">Ir a los platos del día</a>
+
+<header class="top">
+  <nav class="wrap nav" aria-label="Principal">
+    <a class="brand" href="/" aria-label="AKARI Sushi">
+      <img src="/favicon.svg" width="43" height="43" alt="">
+      <span>AKARI<small>S U S H I</small></span>
+    </a>
+    <div class="navlinks">
+      <a href="#carta">Platos del día</a>
+      <a href="#promotions-section" id="nav-promos" hidden>Promociones</a>
+      <a href="#local">El concepto</a>
+    </div>
+    <button class="outline cart-trigger" id="cart-open" type="button">
+      <span>Mi pedido</span>
+      <span id="cart-count" class="cart-badge">0</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <p class="eyebrow"><span lang="ja">あかり</span> <span>COCINA JAPONESA · BUENOS AIRES</span></p>
+      <h1>El arte de Japón<br>en cada <em>bocado.</em></h1>
+      <p class="intro">Sushi de inspiración japonesa, con el equilibrio y la precisión que merece cada pieza.</p>
+      <div class="hero-actions">
+        <a class="button red" id="hero-carta" href="#carta">Ver la carta y los platos del día</a>
+        <a class="outline button" href="#carta" id="hero-menu-link">Armar mi pedido</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="carta" class="wrap section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">AKARI SUSHI</p>
+        <h2>Platos del día</h2>
+      </div>
+      <a class="outline button" id="carta-download" download hidden>Descargar carta PDF ↓</a>
+    </div>
+
+    <p id="carta-status" role="status"></p>
+
+    <div class="tools" id="menu-tools" hidden>
+      <div class="categories" id="category-filters" role="group" aria-label="Filtrar por categoría"></div>
+      <label class="search">
+        <span>Buscar plato o ingrediente</span>
+        <input id="menu-search" type="search" placeholder="Ej. salmón, palta, nigiri…" maxlength="60" autocomplete="off">
+      </label>
+    </div>
+
+    <p id="catalog-status" role="status">Cargando los platos del día…</p>
+    <div class="menu" id="menu"></div>
+
+    <div id="menu-empty" class="empty-state" hidden>
+      <p>No encontramos platos que coincidan con tu búsqueda.</p>
+      <button type="button" class="outline" id="menu-reset">Ver todos los platos</button>
+    </div>
+
+    <section id="promotions-section" class="daily-promos" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">DESTACADOS</p>
+          <h2>Promociones</h2>
+        </div>
+      </div>
+      <div id="promotions" class="promotions"></div>
+    </section>
+  </section>
+
+  <section id="local" class="local">
+    <div class="wrap local-grid">
+      <div>
+        <p class="eyebrow">BUENOS AIRES, ARGENTINA</p>
+        <h2>El concepto AKARI</h2>
+        <p>Una mesa inspirada en Japón, donde el salmón, el arroz y el umami encuentran su propio equilibrio.</p>
+        <p id="location-info" class="location-meta"></p>
+        <a id="map-link" class="outline button" hidden>Ver ubicación ↗</a>
+      </div>
+      <img src="/fachada.webp" loading="lazy" width="1200" height="800" alt="Fachada conceptual de AKARI Sushi">
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <span>AKARI Sushi · Un concepto de EfectoLocal Estudios</span>
+  <a href="/admin">Administración</a>
+</footer>
+
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="dialog-head">
+    <div>
+      <h2 id="cart-title">Mi pedido</h2>
+      <small id="cart-subtitle">Armá tu selección y enviala por WhatsApp</small>
+    </div>
+    <button class="outline close" type="button" data-close aria-label="Cerrar pedido">×</button>
+  </div>
+
+  <div id="cart-items"></div>
+
+  <div id="cart-details" class="cart-details" hidden>
+    <div class="cart-summary-bar">
+      <p id="cart-total"></p>
+      <button type="button" class="outline small-btn" id="cart-clear">Vaciar</button>
+    </div>
+
+    <div class="order-fields">
+      <label>
+        <span>Tu nombre (opcional)</span>
+        <input id="order-name" type="text" maxlength="60" placeholder="Ej. Sofía" autocomplete="name">
+      </label>
+      <label>
+        <span>Modalidad</span>
+        <select id="order-mode">
+          <option value="Retiro en local">Retiro en local</option>
+          <option value="Delivery">Delivery</option>
+        </select>
+      </label>
+      <label id="order-address-wrap" hidden>
+        <span>Dirección de entrega</span>
+        <input id="order-address" type="text" maxlength="120" placeholder="Calle, altura y piso/depto" autocomplete="street-address">
+      </label>
+      <label>
+        <span>Aclaraciones (opcional)</span>
+        <textarea id="order-notes" maxlength="180" placeholder="Ej. Palitos para 2, sin wasabi…"></textarea>
+      </label>
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <a class="button red full-width" id="checkout" hidden>Enviar pedido por WhatsApp ↗</a>
+    <p id="checkout-status"></p>
+  </div>
+</dialog>
+
+<dialog id="chat" class="chat" aria-labelledby="chat-title">
+  <div class="dialog-head">
+    <div>
+      <strong id="chat-title">AKARI Sushi</strong>
+      <small>Asistente virtual</small>
+    </div>
+    <button class="outline close" type="button" data-close aria-label="Cerrar asistente">×</button>
+  </div>
+  <p>¡Konnichiwa! Bienvenido a AKARI Sushi. ¿En qué podemos ayudarte?</p>
+  <div class="chat-actions">
+    <a class="outline button" id="chat-menu" href="#carta">Ver nuestra carta</a>
+    <button class="outline" id="chat-order" type="button">Consultar mi pedido</button>
+    <a href="#local" class="outline button" id="chat-location">Ubicación y horarios</a>
+    <a class="button red" id="chat-whatsapp" hidden>Hablar por WhatsApp ↗</a>
+    <p id="chat-status"></p>
+  </div>
+</dialog>
+
+<button id="chat-open" class="chat-toggle" type="button" aria-label="Abrir asistente de WhatsApp" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <path d="M20.8 11.7a8.8 8.8 0 0 1-13 7.8L3 21l1.5-4.7a8.8 8.8 0 1 1 16.3-4.6Z"/>
+    <path d="M9 8c-2 0-1.2 3.1 1 5.3s5.1 3 5.6 1.2c.2-.6-1-1.2-1.7-1.4-.4-.1-.7.8-1.2.6-1.5-.5-2.6-1.7-3-3-.2-.4.6-.6.5-1.1-.2-.6-.6-1.6-1.2-1.6Z"/>
+  </svg>
+</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

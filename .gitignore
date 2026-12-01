@@ -1,0 +1,8 @@
+/data/catalog.json
+/data/catalog.json*.tmp
+/data/catalog.json.media/
+/.env
+/.env.*
+!.env.example
+/*.zip
+/node_modules/

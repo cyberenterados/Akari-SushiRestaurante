@@ -32,7 +32,7 @@ const JPG_FORMAT = {
 
 const STATIC_FILES = new Map([
   ['/', ['views/index.html', 'text/html', 'no-cache']],
-  ['/admin', ['views/admin.html', 'text/html', 'no-cache']],
+  ['/admin', ['views/admin.html', 'text/html', 'no-store']],
   ['/styles.css', ['public/css/styles.css', 'text/css', 'public, max-age=300']],
   ['/app.js', ['public/js/app.js', 'text/javascript', 'public, max-age=300']],
   ['/admin.js', ['public/js/admin.js', 'text/javascript', 'public, max-age=300']],
@@ -168,8 +168,15 @@ function createApp(options = {}) {
   const promoFile = id => path.join(mediaDir, `promo-${id}.jpg`);
   const mediaStatus = () => ({ carta: fs.existsSync(cartaFile) ? '/carta.pdf' : null });
 
-  function buildCookie(token, maxAgeSeconds) {
-    return `akari_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secureCookie ? '; Secure' : ''}`;
+  function isSecureRequest(req) {
+    if (secureCookie) return true;
+    if (!trustProxy) return false;
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    return proto === 'https';
+  }
+
+  function buildCookie(token, maxAgeSeconds, secure) {
+    return `akari_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure ? '; Secure' : ''}`;
   }
 
   function clientIp(req) {
@@ -207,21 +214,28 @@ function createApp(options = {}) {
     });
   }
 
-  async function readUpload(req, format) {
-    if (req.headers['x-akari-request'] !== '1') fail(403, 'Solicitud inválida.');
-    if (req.headers['content-type'] !== format.type) fail(415, 'Seleccioná un archivo del formato indicado.');
+  async function readBodyWithLimit(req, limit, tooLargeMessage) {
     const announced = Number(req.headers['content-length']);
-    if (Number.isFinite(announced) && announced > format.limit) {
-      fail(413, 'El archivo supera el tamaño permitido.');
+    if (Number.isFinite(announced) && announced > limit) {
+      req.pause();
+      fail(413, tooLargeMessage);
     }
     const chunks = [];
     let length = 0;
     for await (const chunk of req) {
       length += chunk.length;
-      if (length <= format.limit) chunks.push(chunk);
+      if (length > limit) {
+        req.pause();
+        fail(413, tooLargeMessage);
+      }
+      chunks.push(chunk);
     }
-    if (length > format.limit) fail(413, 'El archivo supera el tamaño permitido.');
-    const bytes = Buffer.concat(chunks);
+    return Buffer.concat(chunks);
+  }
+
+  async function readUpload(req, format) {
+    if (req.headers['content-type'] !== format.type) fail(415, 'Seleccioná un archivo del formato indicado.');
+    const bytes = await readBodyWithLimit(req, format.limit, 'El archivo supera el tamaño permitido.');
     if (!format.valid(bytes)) fail(400, 'El archivo no tiene un formato válido.');
     return bytes;
   }
@@ -249,17 +263,10 @@ function createApp(options = {}) {
 
   async function readJson(req) {
     if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) fail(415, 'Se requiere JSON.');
-    if (req.headers['x-akari-request'] !== '1') fail(403, 'Solicitud inválida.');
-    const chunks = [];
-    let length = 0;
-    for await (const chunk of req) {
-      length += chunk.length;
-      if (length <= MAX_JSON_BYTES) chunks.push(chunk);
-    }
-    if (length > MAX_JSON_BYTES) fail(413, 'Solicitud demasiado grande.');
+    const bytes = await readBodyWithLimit(req, MAX_JSON_BYTES, 'Solicitud demasiado grande.');
     let data;
     try {
-      data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      data = JSON.parse(bytes.toString('utf8'));
     } catch {
       fail(400, 'JSON inválido.');
     }
@@ -283,7 +290,31 @@ function createApp(options = {}) {
     return Boolean(token && sessions.get(token) > Date.now());
   }
 
+  function assertMutatingRequest(req) {
+    if (req.headers['x-akari-request'] !== '1') fail(403, 'Solicitud inválida.');
+    if (req.headers['sec-fetch-site'] === 'cross-site') {
+      fail(403, 'Solicitud de origen cruzado rechazada.');
+    }
+    if (typeof req.headers.origin === 'string') {
+      let originUrl;
+      try {
+        originUrl = new URL(req.headers.origin);
+      } catch {
+        fail(403, 'Origen inválido.');
+      }
+      const matchesSite = site && originUrl.origin === site.origin;
+      const matchesHost = req.headers.host && originUrl.host === req.headers.host;
+      if (!matchesSite && !matchesHost) {
+        fail(403, 'Origen no autorizado.');
+      }
+    }
+  }
+
   async function handleApi(req, res, pathname) {
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      assertMutatingRequest(req);
+    }
+
     if (pathname === '/api/health' && req.method === 'GET') {
       return json(req, res, 200, {
         ok: true,
@@ -329,7 +360,7 @@ function createApp(options = {}) {
       if (token) sessions.delete(token);
       const nextToken = randomBytes(32).toString('hex');
       setBounded(sessions, nextToken, now + SESSION_LIFETIME_MS, MAX_SESSIONS);
-      res.setHeader('Set-Cookie', buildCookie(nextToken, SESSION_LIFETIME_MS / 1000));
+      res.setHeader('Set-Cookie', buildCookie(nextToken, SESSION_LIFETIME_MS / 1000, isSecureRequest(req)));
       return json(req, res, 200, { ok: true });
     }
 
@@ -338,7 +369,7 @@ function createApp(options = {}) {
     if (pathname === '/api/logout' && req.method === 'POST') {
       await readJson(req);
       if (token) sessions.delete(token);
-      res.setHeader('Set-Cookie', buildCookie('', 0));
+      res.setHeader('Set-Cookie', buildCookie('', 0, isSecureRequest(req)));
       return json(req, res, 200, { ok: true });
     }
 
@@ -395,7 +426,6 @@ function createApp(options = {}) {
     if (id && !existing) fail(404, 'Registro inexistente.');
 
     if (req.method === 'DELETE') {
-      if (req.headers['x-akari-request'] !== '1') fail(403, 'Solicitud inválida.');
       persist({ ...catalog, [collection]: items.filter(item => item.id !== id) });
       if (collection === 'promotions') fs.rmSync(promoFile(id), { force: true });
       return json(req, res, 200, { ok: true });
@@ -413,17 +443,19 @@ function createApp(options = {}) {
     return json(req, res, id ? 200 : 201, value);
   }
 
-  function applySecurityHeaders(res) {
+  function applySecurityHeaders(req, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
     );
-    if (secureCookie) {
+    if (isSecureRequest(req)) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
   }
@@ -435,12 +467,12 @@ function createApp(options = {}) {
       : '';
     return rawHtml
       .replaceAll('{{OG_IMAGE}}', image)
-      .replace('{{CANONICAL}}', canonical)
+      .replace(/<!--\s*CANONICAL\s*-->|\{\{CANONICAL\}\}/, canonical)
       .replace('{{ROBOTS}}', indexable ? 'index, follow' : 'noindex, nofollow');
   }
 
   const server = http.createServer(async (req, res) => {
-    applySecurityHeaders(res);
+    applySecurityHeaders(req, res);
     try {
       let url;
       try {
@@ -472,6 +504,12 @@ function createApp(options = {}) {
 
       if (pathname === '/carta.pdf') {
         const attachment = url.searchParams.has('inline') ? null : 'AKARI_Sushi_Carta.pdf';
+        if (!attachment) {
+          res.setHeader(
+            'Content-Security-Policy',
+            "default-src 'self'; object-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+          );
+        }
         return serveMedia(req, res, cartaFile, PDF_FORMAT, attachment);
       }
 
@@ -523,18 +561,26 @@ function createApp(options = {}) {
       });
     } catch (error) {
       if (!error.status) console.error(error);
+      if (error.status === 413) res.setHeader('Connection', 'close');
       return json(req, res, error.status || 500, {
         error: error.status ? error.message : 'Error interno del servidor.'
       });
     }
   });
 
+  server.requestTimeout = 30_000;
+  server.headersTimeout = 15_000;
+  server.keepAliveTimeout = 5_000;
   server.on('close', () => clearInterval(cleanupTimer));
   return server;
 }
 
 if (require.main === module) {
   loadDotEnv(path.join(__dirname, '.env'));
+  const adminKey = process.env.ADMIN_KEY;
+  if (!adminKey || adminKey === 'cambia-esta-clave-segura' || adminKey.length < 12) {
+    console.warn('ADVERTENCIA: Configurá ADMIN_KEY con al menos 12 caracteres seguros antes de exponer /admin.');
+  }
   const host = process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 3000);
   const server = createApp();

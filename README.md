@@ -54,6 +54,26 @@ npm test
 | `data/` | Catálogo inicial (`catalog.seed.json`), base persistente (`catalog.json`) y archivos subidos (`.media/`). |
 | `test/` | Pruebas de integración de API, autenticación, seguridad y archivos. |
 
+## Despliegue en producción (versión dinámica)
+
+> GitHub Pages solo aloja sitios estáticos y no ejecuta `server.js`. Para la versión dinámica completa (catálogo editable, panel `/admin` y subida de PDF/JPG), desplegá el proyecto en un entorno con Node.js 20+ (por ejemplo Render, Railway, Fly.io o un servidor con Docker).
+
+Variables recomendadas en producción:
+
+- `ADMIN_KEY`: clave robusta de al menos 12 caracteres.
+- `HOST=0.0.0.0` y `PORT=3000` (o el puerto asignado por la plataforma).
+- `AKARI_DATA`: ruta persistente en un volumen (ej. `/data/catalog.json`) para conservar catálogo, PDF y fotos entre reinicios.
+- `SITE_URL`: origen HTTPS público (ej. `https://akari.example`).
+- `TRUST_PROXY=1` y `SECURE_COOKIE=1` si corre detrás de un proxy inverso TLS.
+- `ALLOW_INDEXING=1` cuando quieras habilitar la indexación en buscadores.
+
+También podés construir y ejecutar con Docker usando el [Dockerfile](Dockerfile) incluido:
+
+```bash
+docker build -t akari-sushi .
+docker run -d -p 3000:3000 -e ADMIN_KEY="tu-clave-segura-larga" -e AKARI_DATA="/app/data/catalog.json" -v akari_data:/app/data akari-sushi
+```
+
 ## Variables de entorno
 
 | Variable | Uso |

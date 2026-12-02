@@ -279,3 +279,76 @@ test('settings, products CRUD + PATCH, and promotions + media lifecycle', async 
     await ctx.close();
   }
 });
+
+test('CSRF/Origin protection on media deletes, oversized payload limit, proxy HTTPS, and clean HTML rendering', async () => {
+  const ctx = await startTestServer({ trustProxy: '1' });
+  try {
+    const home = await fetch(`${ctx.baseUrl}/`);
+    assert.equal(home.status, 200);
+    assert.equal(home.headers.get('cross-origin-resource-policy'), 'same-origin');
+    assert.equal(home.headers.get('x-permitted-cross-domain-policies'), 'none');
+    assert.ok(home.headers.get('content-security-policy')?.includes("object-src 'none'"));
+    const html = await home.text();
+    assert.equal(/\{\{[A-Z_]+\}\}|<!--\s*CANONICAL\s*-->/.test(html), false);
+
+    const adminPage = await fetch(`${ctx.baseUrl}/admin`);
+    assert.equal(adminPage.status, 200);
+    assert.equal(adminPage.headers.get('cache-control'), 'no-store');
+
+    const proxyLogin = await fetch(`${ctx.baseUrl}/api/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Akari-Request': '1',
+        'X-Forwarded-Proto': 'https'
+      },
+      body: JSON.stringify({ key: 'test-secret-key' })
+    });
+    assert.equal(proxyLogin.status, 200);
+    assert.ok(proxyLogin.headers.get('set-cookie')?.includes('; Secure'));
+    assert.ok(proxyLogin.headers.get('strict-transport-security'));
+
+    const cookie = proxyLogin.headers.get('set-cookie').split(';')[0];
+
+    const delCartaNoCsrf = await fetch(`${ctx.baseUrl}/api/carta`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie }
+    });
+    assert.equal(delCartaNoCsrf.status, 403);
+
+    const delPromoImgCrossOrigin = await fetch(`${ctx.baseUrl}/api/promotions/b1/image`, {
+      method: 'DELETE',
+      headers: {
+        Cookie: cookie,
+        'X-Akari-Request': '1',
+        Origin: 'https://evil.example'
+      }
+    });
+    assert.equal(delPromoImgCrossOrigin.status, 403);
+
+    const crossSiteFetch = await fetch(`${ctx.baseUrl}/api/settings`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Akari-Request': '1',
+        'Sec-Fetch-Site': 'cross-site',
+        Cookie: cookie
+      },
+      body: '{}'
+    });
+    assert.equal(crossSiteFetch.status, 403);
+
+    const oversized = await fetch(`${ctx.baseUrl}/api/settings`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Akari-Request': '1',
+        Cookie: cookie
+      },
+      body: JSON.stringify({ address: 'x'.repeat(20_000) })
+    });
+    assert.equal(oversized.status, 413);
+  } finally {
+    await ctx.close();
+  }
+});

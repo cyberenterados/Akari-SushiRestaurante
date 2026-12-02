@@ -32,7 +32,7 @@ async function api(path, method = 'GET', data = {}, contentType = 'application/j
           body: contentType === 'application/json' ? JSON.stringify(data) : data
         };
   const response = await fetch(`/api/${path}`, options);
-  const body = await response.json();
+  const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 401) showLogin();
     throw new Error(body.error || 'Ocurrió un error inesperado.');

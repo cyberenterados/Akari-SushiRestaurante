@@ -69,6 +69,18 @@ test('health, public catalog, static ETag, and HEAD requests', async () => {
     const html = await home.text();
     assert.ok(html.includes('<link rel="canonical" href="https://akari.example/">'));
     assert.ok(html.includes('content="index, follow"'));
+    assert.ok(html.includes('name="akari-catalog-source" content="/api/catalog"'));
+    assert.ok(html.includes('<a href="/admin">Administración</a>'));
+
+    for (const asset of [
+      '/public/css/styles.css',
+      '/public/js/app.js',
+      '/public/img/sushi.webp',
+      '/data/catalog.seed.json'
+    ]) {
+      const response = await fetch(`${ctx.baseUrl}${asset}`);
+      assert.equal(response.status, 200, `${asset} should be served`);
+    }
 
     const css = await fetch(`${ctx.baseUrl}/styles.css`);
     assert.equal(css.status, 200);

@@ -6,7 +6,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 
-COPY package.json server.js ./
+COPY package.json server.js index.html ./
 COPY views ./views
 COPY public ./public
 COPY data/catalog.seed.json ./data/catalog.seed.json

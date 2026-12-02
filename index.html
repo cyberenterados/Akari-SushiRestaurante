@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="{{ROBOTS}}">
+<meta name="robots" content="noindex, nofollow">
+<meta name="akari-catalog-source" content="data/catalog.seed.json">
 <meta name="theme-color" content="#0e0e0f">
 <title>AKARI Sushi | Cocina japonesa contemporánea</title>
 <meta name="description" content="Explorá la carta de AKARI Sushi: rolls, nigiris y combinados de inspiración japonesa en Buenos Aires.">
@@ -11,23 +12,23 @@
 <meta property="og:locale" content="es_AR">
 <meta property="og:title" content="AKARI Sushi | El arte de Japón en cada bocado">
 <meta property="og:description" content="Carta de cocina japonesa contemporánea, un concepto de EfectoLocal Estudios.">
-<meta property="og:image" content="{{OG_IMAGE}}">
+<meta property="og:image" content="public/img/fachada.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AKARI Sushi | El arte de Japón en cada bocado">
 <meta name="twitter:description" content="Explorá nuestra carta de cocina japonesa contemporánea.">
-<meta name="twitter:image" content="{{OG_IMAGE}}">
+<meta name="twitter:image" content="public/img/fachada.webp">
 <!--CANONICAL-->
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css">
-<script type="module" src="/app.js"></script>
+<link rel="icon" href="public/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="public/css/styles.css">
+<script type="module" src="public/js/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#carta">Ir a los platos del día</a>
 
 <header class="top">
   <nav class="wrap nav" aria-label="Principal">
-    <a class="brand" href="/" aria-label="AKARI Sushi">
-      <img src="/favicon.svg" width="43" height="43" alt="">
+    <a class="brand" href="./" aria-label="AKARI Sushi">
+      <img src="public/img/favicon.svg" width="43" height="43" alt="">
       <span>AKARI<small>S U S H I</small></span>
     </a>
     <div class="navlinks">
@@ -102,14 +103,14 @@
         <p id="location-info" class="location-meta"></p>
         <a id="map-link" class="outline button" hidden>Ver ubicación ↗</a>
       </div>
-      <img src="/fachada.webp" loading="lazy" width="1200" height="800" alt="Fachada conceptual de AKARI Sushi">
+      <img src="public/img/fachada.webp" loading="lazy" width="1200" height="800" alt="Fachada conceptual de AKARI Sushi">
     </div>
   </section>
 </main>
 
 <footer class="wrap footer">
   <span>AKARI Sushi · Un concepto de EfectoLocal Estudios</span>
-  <a href="/admin">Administración</a>
+  <span data-admin-status>Panel de administración en preparación</span>
 </footer>
 
 <dialog id="cart" aria-labelledby="cart-title">

@@ -1,6 +1,8 @@
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
 const site = { categories: [], products: [], promotions: [], settings: {} };
+const staticCatalogSource = document.querySelector('meta[name="akari-catalog-source"]')?.content;
+const isStaticSite = staticCatalogSource === 'data/catalog.seed.json';
 const cart = new Map();
 const state = {
   category: 'Todos',
@@ -73,6 +75,28 @@ function external(id, href) {
   } else {
     link.removeAttribute('href');
   }
+}
+
+function staticImage(path) {
+  if (!isStaticSite || !/^\/(?:roll|nigiri|combo)\.webp$/.test(path)) return path;
+  return new URL(`public/img/${path.slice(1)}`, document.baseURI).href;
+}
+
+async function loadCatalog() {
+  const response = await fetch(staticCatalogSource || '/api/catalog');
+  if (!response.ok) throw new Error('Error al cargar el catálogo');
+  const catalog = await response.json();
+  if (!isStaticSite) return catalog;
+
+  return {
+    categories: ['Rolls', 'Nigiris', 'Combinados', 'Entradas', 'Bebidas'],
+    products: catalog.products
+      .filter(item => item.visible)
+      .map(item => ({ ...item, image: staticImage(item.image) })),
+    promotions: catalog.promotions.filter(item => item.active),
+    settings: catalog.settings,
+    media: { carta: null }
+  };
 }
 
 function buildOrderMessage(lines, total) {
@@ -361,11 +385,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 
 renderCart();
 
-fetch('/api/catalog')
-  .then(response => {
-    if (!response.ok) throw new Error('Error al cargar el catálogo');
-    return response.json();
-  })
+loadCatalog()
   .then(setup)
   .catch(() => {
     $('catalog-status').textContent =

@@ -31,7 +31,7 @@ const JPG_FORMAT = {
 };
 
 const STATIC_FILES = new Map([
-  ['/', ['views/index.html', 'text/html', 'no-cache']],
+  ['/', ['index.html', 'text/html', 'no-cache']],
   ['/admin', ['views/admin.html', 'text/html', 'no-store']],
   ['/styles.css', ['public/css/styles.css', 'text/css', 'public, max-age=300']],
   ['/app.js', ['public/js/app.js', 'text/javascript', 'public, max-age=300']],
@@ -41,7 +41,16 @@ const STATIC_FILES = new Map([
   ['/fachada.webp', ['public/img/fachada.webp', 'image/webp', 'public, max-age=86400']],
   ['/roll.webp', ['public/img/roll.webp', 'image/webp', 'public, max-age=86400']],
   ['/nigiri.webp', ['public/img/nigiri.webp', 'image/webp', 'public, max-age=86400']],
-  ['/combo.webp', ['public/img/combo.webp', 'image/webp', 'public, max-age=86400']]
+  ['/combo.webp', ['public/img/combo.webp', 'image/webp', 'public, max-age=86400']],
+  ['/public/css/styles.css', ['public/css/styles.css', 'text/css', 'public, max-age=300']],
+  ['/public/js/app.js', ['public/js/app.js', 'text/javascript', 'public, max-age=300']],
+  ['/public/img/favicon.svg', ['public/img/favicon.svg', 'image/svg+xml', 'public, max-age=86400']],
+  ['/public/img/sushi.webp', ['public/img/sushi.webp', 'image/webp', 'public, max-age=86400']],
+  ['/public/img/fachada.webp', ['public/img/fachada.webp', 'image/webp', 'public, max-age=86400']],
+  ['/public/img/roll.webp', ['public/img/roll.webp', 'image/webp', 'public, max-age=86400']],
+  ['/public/img/nigiri.webp', ['public/img/nigiri.webp', 'image/webp', 'public, max-age=86400']],
+  ['/public/img/combo.webp', ['public/img/combo.webp', 'image/webp', 'public, max-age=86400']],
+  ['/data/catalog.seed.json', ['data/catalog.seed.json', 'application/json; charset=utf-8', 'no-cache']]
 ]);
 
 function loadDotEnv(envPath) {
@@ -466,9 +475,15 @@ function createApp(options = {}) {
       ? `<link rel="canonical" href="${escapeMarkup(site.href)}"><meta property="og:url" content="${escapeMarkup(site.href)}">`
       : '';
     return rawHtml
-      .replaceAll('{{OG_IMAGE}}', image)
+      .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
+      .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
       .replace(/<!--\s*CANONICAL\s*-->|\{\{CANONICAL\}\}/, canonical)
-      .replace('{{ROBOTS}}', indexable ? 'index, follow' : 'noindex, nofollow');
+      .replace(/(<meta name="robots" content=")[^"]*(")/, `$1${indexable ? 'index, follow' : 'noindex, nofollow'}$2`)
+      .replace('content="data/catalog.seed.json"', 'content="/api/catalog"')
+      .replace(
+        '<span data-admin-status>Panel de administración en preparación</span>',
+        '<a href="/admin">Administración</a>'
+      );
   }
 
   const server = http.createServer(async (req, res) => {

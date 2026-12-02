@@ -4,7 +4,7 @@ Aplicación web completa y panel de administración para **AKARI Sushi** (cocina
 
 ## Características principales
 
-- **Sitio público responsivo** ([views/index.html](views/index.html)):
+- **Sitio público responsivo** ([index.html](index.html)):
   - Catálogo dinámico de **Platos del día** con filtrado por categoría (`Rolls`, `Nigiris`, `Combinados`, `Entradas`, `Bebidas`) y buscador instantáneo insensible a acentos.
   - **Carrito de pedido interactivo** persistente en `localStorage`, con ajuste de cantidades, eliminación individual/total, modalidad (*Retiro en local* o *Delivery*), notas y envío directo formateado a **WhatsApp**.
   - Descarga directa de la **Carta en PDF** y visualización/descarga de **Promociones** con imagen JPG.
@@ -42,12 +42,19 @@ npm run check
 npm test
 ```
 
+## GitHub Pages (sitio estático)
+
+GitHub Pages muestra el sitio desde `index.html` en la raíz. La versión estática carga los productos y promociones de muestra desde `data/catalog.seed.json`; no ejecuta el servidor ni permite que el panel guarde cambios compartidos. El panel de administración está en preparación.
+
+Para administrar el menú y las promociones en un sitio publicado, hace falta desplegar también un backend Node.js con almacenamiento persistente. El despliegue dinámico se describe más abajo.
+
 ## Estructura del proyecto
 
 | Ruta | Contenido |
 | --- | --- |
 | `server.js` | Servidor HTTP Node.js, seguridad, API REST y gestión de archivos multimedia. |
-| `views/` | Plantillas HTML de la web pública y del panel de administración. |
+| `index.html` | Página pública compatible con GitHub Pages y el servidor Node.js. |
+| `views/` | Página HTML del panel de administración. |
 | `public/css/` | Hoja de estilos responsiva con variables de tema y soporte de impresión. |
 | `public/js/` | Lógica cliente del catálogo, carrito y panel administrativo. |
 | `public/img/` | Imágenes WebP conceptuales y favicon SVG. |
